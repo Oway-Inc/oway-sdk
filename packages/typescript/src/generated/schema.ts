@@ -4390,7 +4390,10 @@ export interface operations {
     reportException: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional idempotency key. Retrying the same exception report with the same key within 24h returns the original response without recording a second exception. Reusing the key with a different body returns 409 idempotency_key_conflict. */
+                "Idempotency-Key"?: string;
+            };
             path: {
                 /**
                  * @description Shipment identifier (offerId, orderNumber, or carrierReference)

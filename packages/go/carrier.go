@@ -208,16 +208,30 @@ func (c *Client) SubmitLocation(ctx context.Context, identifier string, loc Offe
 	return out, err
 }
 
-// ReportException reports an exception (weather, mechanical, traffic,
-// shipper delay) during transit. The simulator uses this to inject
-// realistic interruptions per the BehaviorConfig's ExceptionRate.
+// ReportException reports an exception during transit.
 func (c *Client) ReportException(ctx context.Context, identifier string, req ExceptionReportRequest) (*ExceptionResponse, error) {
+	return c.reportException(ctx, identifier, "", req)
+}
+
+// ReportExceptionWithIdempotencyKey reports an exception with a stable retry key.
+func (c *Client) ReportExceptionWithIdempotencyKey(ctx context.Context, identifier, idempotencyKey string, req ExceptionReportRequest) (*ExceptionResponse, error) {
+	if idempotencyKey == "" {
+		return nil, errors.New("oway: idempotency key is required")
+	}
+	return c.reportException(ctx, identifier, idempotencyKey, req)
+}
+
+func (c *Client) reportException(ctx context.Context, identifier, idempotencyKey string, req ExceptionReportRequest) (*ExceptionResponse, error) {
 	if identifier == "" {
 		return nil, errors.New("oway: shipment identifier is required")
 	}
+	var params *client.ReportExceptionParams
+	if idempotencyKey != "" {
+		params = &client.ReportExceptionParams{IdempotencyKey: &idempotencyKey}
+	}
 	var out *ExceptionResponse
 	err := c.retry(ctx, func() error {
-		r, err := c.api.ReportExceptionWithResponse(ctx, identifier, client.ReportExceptionJSONRequestBody(req))
+		r, err := c.api.ReportExceptionWithResponse(ctx, identifier, params, client.ReportExceptionJSONRequestBody(req))
 		if err != nil {
 			return err
 		}

@@ -173,6 +173,34 @@ func TestCarrierDocumentErrors(t *testing.T) {
 	}
 }
 
+func TestReportExceptionWithIdempotencyKey(t *testing.T) {
+	c, srv := newTestServer(t, okToken, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v1/carrier/shipments/offer-1/exception" {
+			t.Errorf("unexpected path %q", r.URL.Path)
+		}
+		if got := r.Header.Get("Idempotency-Key"); got != "exception-job-1" {
+			t.Errorf("idempotency key = %q", got)
+		}
+		writeJSON(w, http.StatusOK, `{"exception_recorded":true}`)
+	})
+	defer srv.Close()
+
+	result, err := c.ReportExceptionWithIdempotencyKey(context.Background(), "offer-1", "exception-job-1", ExceptionReportRequest{})
+	if err != nil || result == nil || result.ExceptionRecorded == nil || !*result.ExceptionRecorded {
+		t.Fatalf("ReportExceptionWithIdempotencyKey = %+v, %v", result, err)
+	}
+}
+
+func TestReportExceptionWithIdempotencyKey_RequiresKey(t *testing.T) {
+	c, srv := newTestServer(t, okToken, func(http.ResponseWriter, *http.Request) {
+		t.Fatal("API should not be called without a key")
+	})
+	defer srv.Close()
+	if _, err := c.ReportExceptionWithIdempotencyKey(context.Background(), "offer-1", "", ExceptionReportRequest{}); err == nil {
+		t.Fatal("expected an empty key error")
+	}
+}
+
 func TestReportMilestone(t *testing.T) {
 	occurredAt := time.Date(2026, 7, 1, 8, 30, 0, 0, time.UTC)
 	c, srv := newTestServer(t, okToken, func(w http.ResponseWriter, r *http.Request) {
