@@ -226,16 +226,16 @@ func (c *Client) reportException(ctx context.Context, identifier, idempotencyKey
 	if identifier == "" {
 		return nil, errors.New("oway: shipment identifier is required")
 	}
-	var editor client.RequestEditorFn
+	var editors []client.RequestEditorFn
 	if idempotencyKey != "" {
-		editor = func(_ context.Context, request *http.Request) error {
+		editors = append(editors, func(_ context.Context, request *http.Request) error {
 			request.Header.Set("Idempotency-Key", idempotencyKey)
 			return nil
-		}
+		})
 	}
 	var out *ExceptionResponse
 	err := c.retry(ctx, func() error {
-		r, err := c.api.ReportExceptionWithResponse(ctx, identifier, client.ReportExceptionJSONRequestBody(req), editor)
+		r, err := c.api.ReportExceptionWithResponse(ctx, identifier, client.ReportExceptionJSONRequestBody(req), editors...)
 		if err != nil {
 			return err
 		}

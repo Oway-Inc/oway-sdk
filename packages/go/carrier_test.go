@@ -173,6 +173,20 @@ func TestCarrierDocumentErrors(t *testing.T) {
 	}
 }
 
+func TestReportExceptionWithoutIdempotencyKey(t *testing.T) {
+	c, srv := newTestServer(t, okToken, func(w http.ResponseWriter, r *http.Request) {
+		if got := r.Header.Get("Idempotency-Key"); got != "" {
+			t.Errorf("unexpected idempotency key %q", got)
+		}
+		writeJSON(w, http.StatusOK, `{"exception_recorded":true}`)
+	})
+	defer srv.Close()
+	result, err := c.ReportException(context.Background(), "offer-1", ExceptionReportRequest{})
+	if err != nil || result == nil || result.ExceptionRecorded == nil || !*result.ExceptionRecorded {
+		t.Fatalf("ReportException = %+v, %v", result, err)
+	}
+}
+
 func TestReportExceptionWithIdempotencyKey(t *testing.T) {
 	c, srv := newTestServer(t, okToken, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/carrier/shipments/offer-1/exception" {
