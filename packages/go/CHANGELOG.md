@@ -4,6 +4,10 @@ All notable changes to the Oway Go SDK will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `ReportMilestone` on the carrier client, with typed milestone requests, responses, coordinates, and constants for the existing Carrier API endpoint.
+
 ## [0.4.5] - 2026-11-18
 
 ### Added

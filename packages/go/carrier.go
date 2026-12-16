@@ -44,6 +44,18 @@ type (
 	CarrierTracking             = client.TrackingResponse
 	CarrierDocumentResponse     = client.CarrierDocumentResponse
 	CarrierTripRequest          = client.CarrierTripRequest
+	MilestoneReportRequest      = client.MilestoneReportRequest
+	MilestoneType               = client.MilestoneReportRequestType
+	ShipmentMilestoneDTO        = client.ShipmentMilestoneDTO
+	EventCoordinates            = client.EventCoordinates
+)
+
+const (
+	MilestoneArrivedAtPickup   MilestoneType = client.MilestoneReportRequestTypeARRIVEDATPICKUP
+	MilestoneLoaded            MilestoneType = client.MilestoneReportRequestTypeLOADED
+	MilestoneDepartedPickup    MilestoneType = client.MilestoneReportRequestTypeDEPARTEDPICKUP
+	MilestoneArrivedAtDelivery MilestoneType = client.MilestoneReportRequestTypeARRIVEDATDELIVERY
+	MilestoneUnloaded          MilestoneType = client.MilestoneReportRequestTypeUNLOADED
 )
 
 // ListCarrierOffers returns all pending offers visible to the
@@ -205,6 +217,23 @@ func (c *Client) ReportException(ctx context.Context, identifier string, req Exc
 	var out *ExceptionResponse
 	err := c.retry(ctx, func() error {
 		r, err := c.api.ReportExceptionWithResponse(ctx, identifier, client.ReportExceptionJSONRequestBody(req))
+		if err != nil {
+			return err
+		}
+		out, err = decode(r.StatusCode(), r.Body, r.HTTPResponse, r.JSON200)
+		return err
+	})
+	return out, err
+}
+
+// ReportMilestone records a physical shipment observation without changing its commercial state.
+func (c *Client) ReportMilestone(ctx context.Context, identifier string, req MilestoneReportRequest) (*ShipmentMilestoneDTO, error) {
+	if identifier == "" {
+		return nil, errors.New("oway: shipment identifier is required")
+	}
+	var out *ShipmentMilestoneDTO
+	err := c.retry(ctx, func() error {
+		r, err := c.api.ReportMilestoneWithResponse(ctx, identifier, client.ReportMilestoneJSONRequestBody(req))
 		if err != nil {
 			return err
 		}

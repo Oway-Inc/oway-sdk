@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"testing"
+	"time"
 )
 
 // TestListCarrierOffers verifies the convenience wrapper unwraps the
@@ -169,5 +170,63 @@ func TestCarrierDocumentErrors(t *testing.T) {
 	}
 	if _, err := c.GetCarrierUploadedDocument(context.Background(), "", "document-1"); err == nil {
 		t.Fatal("empty shipment ID must fail")
+	}
+}
+
+func TestReportMilestone(t *testing.T) {
+	occurredAt := time.Date(2026, 7, 1, 8, 30, 0, 0, time.UTC)
+	c, srv := newTestServer(t, okToken, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/v1/carrier/shipments/offer-1/milestones" {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+		}
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if body["type"] != "ARRIVED_AT_PICKUP" || body["occurred_at"] != "2026-07-01T08:30:00Z" {
+			t.Errorf("incorrect milestone body: %v", body)
+		}
+		coordinates, ok := body["coordinates"].(map[string]any)
+		if !ok || coordinates["latitude"] != 33.7701 || coordinates["longitude"] != -118.1937 {
+			t.Errorf("incorrect coordinates: %v", body["coordinates"])
+		}
+		writeJSON(w, http.StatusOK, `{"type":"ARRIVED_AT_PICKUP","source":"CARRIER_API","occurredAt":"2026-07-01T08:30:00Z","lat":33.7701,"lng":-118.1937}`)
+	})
+	defer srv.Close()
+
+	lat, lng := 33.7701, -118.1937
+	result, err := c.ReportMilestone(context.Background(), "offer-1", MilestoneReportRequest{
+		Type: MilestoneArrivedAtPickup, OccurredAt: occurredAt,
+		Coordinates: &EventCoordinates{Latitude: &lat, Longitude: &lng},
+	})
+	if err != nil {
+		t.Fatalf("ReportMilestone: %v", err)
+	}
+	if result == nil || result.Type == nil || *result.Type != "ARRIVED_AT_PICKUP" || result.Source == nil || *result.Source != "CARRIER_API" || result.OccurredAt == nil || !result.OccurredAt.Equal(occurredAt) {
+		t.Fatalf("unexpected milestone response: %+v", result)
+	}
+}
+
+func TestReportMilestone_RequiresIdentifier(t *testing.T) {
+	c, srv := newTestServer(t, okToken, func(http.ResponseWriter, *http.Request) {
+		t.Fatal("API should not be called when identifier missing")
+	})
+	defer srv.Close()
+
+	if _, err := c.ReportMilestone(context.Background(), "", MilestoneReportRequest{}); err == nil {
+		t.Fatal("expected an empty identifier error")
+	}
+}
+
+func TestReportMilestone_ReturnsTypedError(t *testing.T) {
+	c, srv := newTestServer(t, okToken, func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusConflict, `{"reason":"invalid_state","detail":"Shipment is delivered"}`)
+	})
+	defer srv.Close()
+
+	_, err := c.ReportMilestone(context.Background(), "offer-1", MilestoneReportRequest{})
+	apiErr, ok := AsError(err)
+	if !ok || apiErr.StatusCode != http.StatusConflict || apiErr.Code != "invalid_state" {
+		t.Fatalf("error = %v, want typed 409 invalid_state", err)
 	}
 }
