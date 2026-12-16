@@ -1301,6 +1301,18 @@ export interface components {
              * @example false
              */
             inside_required?: boolean;
+            /**
+             * Format: double
+             * @description Latitude of the stop in decimal degrees
+             * @example 33.7701
+             */
+            latitude?: number;
+            /**
+             * Format: double
+             * @description Longitude of the stop in decimal degrees
+             * @example -118.1937
+             */
+            longitude?: number;
         };
         /** @description Individual pallet/component details */
         CarrierComponent: {

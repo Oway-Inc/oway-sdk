@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Optional `latitude` and `longitude` on carrier stop addresses, allowing exact stop coordinates to be used when available.
+
 ## [0.4.1] - 2026-11-18
 
 ### Added
