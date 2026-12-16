@@ -582,11 +582,17 @@ type CarrierAddress struct {
 	// InsideRequired Freight must be brought inside the facility rather than left at the dock.
 	InsideRequired *bool `json:"inside_required,omitempty"`
 
+	// Latitude Latitude of the stop in decimal degrees
+	Latitude *float64 `json:"latitude,omitempty"`
+
 	// LiftgateRequired Whether a liftgate is required at this location
 	LiftgateRequired *bool `json:"liftgate_required,omitempty"`
 
 	// LimitedAccess Whether this is a limited access location (residential, construction site, etc.)
 	LimitedAccess *bool `json:"limited_access,omitempty"`
+
+	// Longitude Longitude of the stop in decimal degrees
+	Longitude *float64 `json:"longitude,omitempty"`
 
 	// LumperRequired Third-party labor handles loading/unloading at this stop; the driver does not handle freight.
 	LumperRequired *bool `json:"lumper_required,omitempty"`

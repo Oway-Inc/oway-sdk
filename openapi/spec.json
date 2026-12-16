@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Oway API",
-    "description": "Oway APIs for shippers and carriers.\n\n## Authentication & Authorization\n\nOur APIs use a two-layer security model:\n\n### Layer 1: Authentication (Bearer Token)\n\n**Proves who you are.** All requests require a valid JWT Bearer token.\n\n| Scope | Access |\n|-------|--------|\n| `shipper` | Access to `/v1/shipper/**` endpoints |\n| `carrier` | Access to `/v1/carrier/**` endpoints |\n| `dev` | Sandbox environment access |\n| `prod` | Production environment access |\n\n**Request a Token:**\n```\nPOST /v1/auth/token\n{\n  \"clientId\": \"YOUR_CLIENT_ID\",\n  \"clientSecret\": \"YOUR_CLIENT_SECRET\"\n}\n```\n\n**Include in all requests:**\n```\nauthorization: Bearer {accessToken}\n```\n\nTokens are valid for 24 hours.\n\n### Layer 2: Authorization (API Key)\n\n**Proves which company you're accessing.** External API requests require an API key.\nEach key is tied to a single company in Oway.\n\n**Key Formats:**\n- Shipper: `oway_sk_xxx...`\n- Carrier: `oway_ck_xxx...`\n\n**Include in all external API requests:**\n```\nx-oway-api-key: oway_sk_abc123def456...  # for Shipper API\nx-oway-api-key: oway_ck_abc123def456...  # for Carrier API\n```\n\nAPI keys are:\n- **Self-service**: Generate and manage keys in your Oway portal\n- **Per-company**: Each key grants access to one company's resources\n- **Revocable**: Delete keys at any time to revoke access\n- **Auditable**: Track which key is used for each request\n\n## API Key Details\n\nEach API key is **tied to a single company** in Oway. The key determines which company's\nresources you can access:\n\n- Use a **shipper key** (`oway_sk_...`) for Shipper API endpoints\n- Use a **carrier key** (`oway_ck_...`) for Carrier API endpoints\n\n**Key Management:**\n- Generate keys in your Oway portal (Settings → API Keys)\n- Each key is tied to your company - you cannot access other companies' data\n- Revoke keys at any time to disable access\n- Keys are shown only once at creation - store them securely\n\n## Response Codes\n\n| Code | Description |\n|------|-------------|\n| 200 | Success |\n| 400 | Bad Request - validation error |\n| 401 | Unauthorized - invalid or missing authentication |\n| 403 | Forbidden - missing required scope or resource access denied |\n| 404 | Not Found |\n| 429 | Rate limit exceeded |\n| 500 | Internal server error |\n",
+    "description": "Oway APIs for shippers and carriers.\n\n## Authentication & Authorization\n\nOur APIs use a two-layer security model:\n\n### Layer 1: Authentication (Bearer Token)\n\n**Proves who you are.** All requests require a valid JWT Bearer token.\n\n| Scope | Access |\n|-------|--------|\n| `shipper` | Access to `/v1/shipper/**` endpoints |\n| `carrier` | Access to `/v1/carrier/**` endpoints |\n| `dev` | Sandbox environment access |\n| `prod` | Production environment access |\n\n**Request a Token:**\n```\nPOST /v1/auth/token\n{\n  \"clientId\": \"YOUR_CLIENT_ID\",\n  \"clientSecret\": \"YOUR_CLIENT_SECRET\"\n}\n```\n\n**Include in all requests:**\n```\nauthorization: Bearer {accessToken}\n```\n\nTokens are valid for 24 hours.\n\n### Layer 2: Authorization (API Key)\n\n**Proves which company you're accessing.** External API requests require an API key.\nEach key is tied to a single company in Oway.\n\n**Key Formats:**\n- Shipper: `oway_sk_xxx...`\n- Carrier: `oway_ck_xxx...`\n\n**Include in all external API requests:**\n```\nx-oway-api-key: oway_sk_abc123def456...  # for Shipper API\nx-oway-api-key: oway_ck_abc123def456...  # for Carrier API\n```\n\nAPI keys are:\n- **Self-service**: Generate and manage keys in your Oway portal\n- **Per-company**: Each key grants access to one company's resources\n- **Revocable**: Delete keys at any time to revoke access\n- **Auditable**: Track which key is used for each request\n\n## API Key Details\n\nEach API key is **tied to a single company** in Oway. The key determines which company's\nresources you can access:\n\n- Use a **shipper key** (`oway_sk_...`) for Shipper API endpoints\n- Use a **carrier key** (`oway_ck_...`) for Carrier API endpoints\n\n**Key Management:**\n- Generate keys in your Oway portal (Settings \u2192 API Keys)\n- Each key is tied to your company - you cannot access other companies' data\n- Revoke keys at any time to disable access\n- Keys are shown only once at creation - store them securely\n\n## Response Codes\n\n| Code | Description |\n|------|-------------|\n| 200 | Success |\n| 400 | Bad Request - validation error |\n| 401 | Unauthorized - invalid or missing authentication |\n| 403 | Forbidden - missing required scope or resource access denied |\n| 404 | Not Found |\n| 429 | Rate limit exceeded |\n| 500 | Internal server error |\n",
     "contact": {
       "name": "Oway Support",
       "email": "support@oway.io"
@@ -2817,7 +2817,7 @@
           "Carrier API"
         ],
         "summary": "Get shipment document",
-        "description": "Retrieves a document for a shipment. Returns a pre-signed download URL.\n\n**Supported document types:**\n- `BILL_OF_LADING` — Bill of lading (driver version)\n- `SHIPPING_LABEL` — Shipping label",
+        "description": "Retrieves a document for a shipment. Returns a pre-signed download URL.\n\n**Supported document types:**\n- `BILL_OF_LADING` \u2014 Bill of lading (driver version)\n- `SHIPPING_LABEL` \u2014 Shipping label",
         "operationId": "getShipmentDocument",
         "parameters": [
           {
@@ -3640,7 +3640,7 @@
               "IN_TRANSIT": "Freight in transit (alias for PICKED_UP)",
               "ASSIGNED": "Driver assigned and scheduled for pickup",
               "PICKED_UP": "Freight picked up and in transit",
-              "REJECTED": "Shipment will not be carried — either declined by the shipper or dropped after no coverage was secured in time"
+              "REJECTED": "Shipment will not be carried \u2014 either declined by the shipper or dropped after no coverage was secured in time"
             }
           },
           "strapsRequired": {
@@ -3830,7 +3830,7 @@
           "leadTimeHours": {
             "type": "integer",
             "format": "int32",
-            "description": "Minimum advance notice (in hours) the receiver requires. 0–168.",
+            "description": "Minimum advance notice (in hours) the receiver requires. 0\u2013168.",
             "example": 24,
             "maximum": 168,
             "minimum": 0
@@ -4104,6 +4104,18 @@
             "type": "boolean",
             "description": "Freight must be brought inside the facility rather than left at the dock.",
             "example": false
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "description": "Latitude of the stop in decimal degrees",
+            "example": 33.7701
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "description": "Longitude of the stop in decimal degrees",
+            "example": -118.1937
           }
         },
         "required": [
@@ -4245,7 +4257,7 @@
           "deadline": {
             "type": "string",
             "format": "date-time",
-            "description": "Offer expiration time — must accept or reject before this time",
+            "description": "Offer expiration time \u2014 must accept or reject before this time",
             "example": "2026-01-15T12:00:00Z"
           },
           "created_at": {
@@ -4295,7 +4307,7 @@
               "IN_TRANSIT": "Freight in transit (alias for PICKED_UP)",
               "ASSIGNED": "Driver assigned and scheduled for pickup",
               "PICKED_UP": "Freight picked up and in transit",
-              "REJECTED": "Shipment will not be carried — either declined by the shipper or dropped after no coverage was secured in time"
+              "REJECTED": "Shipment will not be carried \u2014 either declined by the shipper or dropped after no coverage was secured in time"
             }
           },
           "actual_pickup_date": {
@@ -4437,7 +4449,7 @@
               "IN_TRANSIT": "Freight in transit (alias for PICKED_UP)",
               "ASSIGNED": "Driver assigned and scheduled for pickup",
               "PICKED_UP": "Freight picked up and in transit",
-              "REJECTED": "Shipment will not be carried — either declined by the shipper or dropped after no coverage was secured in time"
+              "REJECTED": "Shipment will not be carried \u2014 either declined by the shipper or dropped after no coverage was secured in time"
             }
           },
           "description": {
@@ -4722,7 +4734,7 @@
           "deadline": {
             "type": "string",
             "format": "date-time",
-            "description": "Offer expiration time — must accept or reject before this time",
+            "description": "Offer expiration time \u2014 must accept or reject before this time",
             "example": "2026-01-15T12:00:00Z"
           },
           "created_at": {
@@ -5606,12 +5618,12 @@
         "properties": {
           "document_id": {
             "type": "string",
-            "description": "Document ID — use this to reference the uploaded file",
+            "description": "Document ID \u2014 use this to reference the uploaded file",
             "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
           },
           "upload_url": {
             "type": "string",
-            "description": "Pre-signed PUT URL — upload your file directly to this URL using HTTP PUT with the specified content type",
+            "description": "Pre-signed PUT URL \u2014 upload your file directly to this URL using HTTP PUT with the specified content type",
             "example": "https://files.example.com/upload/example-document"
           },
           "content_type": {
@@ -5622,7 +5634,7 @@
           "expires_at": {
             "type": "string",
             "format": "date-time",
-            "description": "URL expires at this time — upload before then",
+            "description": "URL expires at this time \u2014 upload before then",
             "example": "2026-01-15T11:00:00Z"
           }
         }
@@ -6137,7 +6149,7 @@
               "IN_TRANSIT": "Freight in transit (alias for PICKED_UP)",
               "ASSIGNED": "Driver assigned and scheduled for pickup",
               "PICKED_UP": "Freight picked up and in transit",
-              "REJECTED": "Shipment will not be carried — either declined by the shipper or dropped after no coverage was secured in time"
+              "REJECTED": "Shipment will not be carried \u2014 either declined by the shipper or dropped after no coverage was secured in time"
             },
             "nullable": true
           },
@@ -6557,7 +6569,7 @@
     "securitySchemes": {
       "apiKey": {
         "type": "apiKey",
-        "description": "**Authorization** - API key that determines which company's resources you can access.\n\nEach API key is tied to a **single company** in Oway. Use the appropriate key type:\n\n| Key Type | Format | Use For |\n|----------|--------|---------|\n| Shipper | `oway_sk_xxx...` | Shipper API (`/v1/shipper/**`) |\n| Carrier | `oway_ck_xxx...` | Carrier API (`/v1/carrier/**`) |\n\nGenerate keys in your Oway portal (Settings → API Keys).\n\n**Required** alongside Bearer token for external API access.",
+        "description": "**Authorization** - API key that determines which company's resources you can access.\n\nEach API key is tied to a **single company** in Oway. Use the appropriate key type:\n\n| Key Type | Format | Use For |\n|----------|--------|---------|\n| Shipper | `oway_sk_xxx...` | Shipper API (`/v1/shipper/**`) |\n| Carrier | `oway_ck_xxx...` | Carrier API (`/v1/carrier/**`) |\n\nGenerate keys in your Oway portal (Settings \u2192 API Keys).\n\n**Required** alongside Bearer token for external API access.",
         "name": "x-oway-api-key",
         "in": "header",
         "x-default": "oway_sk_your_api_key_here"

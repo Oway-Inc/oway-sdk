@@ -13,6 +13,7 @@ package oway
 import (
 	"context"
 	"errors"
+	"net/http"
 
 	"github.com/Oway-Inc/oway-sdk/packages/go/client"
 )
@@ -44,6 +45,19 @@ type (
 	CarrierTracking             = client.TrackingResponse
 	CarrierDocumentResponse     = client.CarrierDocumentResponse
 	CarrierTripRequest          = client.CarrierTripRequest
+	MilestoneReportRequest      = client.MilestoneReportRequest
+	MilestoneType               = client.MilestoneReportRequestType
+	ShipmentMilestoneDTO        = client.ShipmentMilestoneDTO
+	EventCoordinates            = client.EventCoordinates
+)
+
+// Milestone values accepted by the Carrier API milestone endpoint.
+const (
+	MilestoneArrivedAtPickup   MilestoneType = client.MilestoneReportRequestTypeARRIVEDATPICKUP
+	MilestoneLoaded            MilestoneType = client.MilestoneReportRequestTypeLOADED
+	MilestoneDepartedPickup    MilestoneType = client.MilestoneReportRequestTypeDEPARTEDPICKUP
+	MilestoneArrivedAtDelivery MilestoneType = client.MilestoneReportRequestTypeARRIVEDATDELIVERY
+	MilestoneUnloaded          MilestoneType = client.MilestoneReportRequestTypeUNLOADED
 )
 
 // ListCarrierOffers returns all pending offers visible to the
@@ -195,16 +209,50 @@ func (c *Client) SubmitLocation(ctx context.Context, identifier string, loc Offe
 	return out, err
 }
 
-// ReportException reports an exception (weather, mechanical, traffic,
-// shipper delay) during transit. The simulator uses this to inject
-// realistic interruptions per the BehaviorConfig's ExceptionRate.
+// ReportException reports an exception during transit.
 func (c *Client) ReportException(ctx context.Context, identifier string, req ExceptionReportRequest) (*ExceptionResponse, error) {
+	return c.reportException(ctx, identifier, "", req)
+}
+
+// ReportExceptionWithIdempotencyKey reports an exception with a stable retry key.
+func (c *Client) ReportExceptionWithIdempotencyKey(ctx context.Context, identifier, idempotencyKey string, req ExceptionReportRequest) (*ExceptionResponse, error) {
+	if idempotencyKey == "" {
+		return nil, errors.New("oway: idempotency key is required")
+	}
+	return c.reportException(ctx, identifier, idempotencyKey, req)
+}
+
+func (c *Client) reportException(ctx context.Context, identifier, idempotencyKey string, req ExceptionReportRequest) (*ExceptionResponse, error) {
 	if identifier == "" {
 		return nil, errors.New("oway: shipment identifier is required")
 	}
+	var editors []client.RequestEditorFn
+	if idempotencyKey != "" {
+		editors = append(editors, func(_ context.Context, request *http.Request) error {
+			request.Header.Set("Idempotency-Key", idempotencyKey)
+			return nil
+		})
+	}
 	var out *ExceptionResponse
 	err := c.retry(ctx, func() error {
-		r, err := c.api.ReportExceptionWithResponse(ctx, identifier, client.ReportExceptionJSONRequestBody(req))
+		r, err := c.api.ReportExceptionWithResponse(ctx, identifier, client.ReportExceptionJSONRequestBody(req), editors...)
+		if err != nil {
+			return err
+		}
+		out, err = decode(r.StatusCode(), r.Body, r.HTTPResponse, r.JSON200)
+		return err
+	})
+	return out, err
+}
+
+// ReportMilestone records a physical shipment observation without changing its commercial state.
+func (c *Client) ReportMilestone(ctx context.Context, identifier string, req MilestoneReportRequest) (*ShipmentMilestoneDTO, error) {
+	if identifier == "" {
+		return nil, errors.New("oway: shipment identifier is required")
+	}
+	var out *ShipmentMilestoneDTO
+	err := c.retry(ctx, func() error {
+		r, err := c.api.ReportMilestoneWithResponse(ctx, identifier, client.ReportMilestoneJSONRequestBody(req))
 		if err != nil {
 			return err
 		}

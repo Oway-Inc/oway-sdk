@@ -4,6 +4,14 @@ All notable changes to the Oway Go SDK will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-12-16
+
+### Added
+
+- `ReportMilestone` on the carrier client, with typed milestone requests, responses, coordinates, and constants for the existing Carrier API endpoint.
+- `ReportExceptionWithIdempotencyKey` and the optional Carrier API exception `Idempotency-Key` header, preventing duplicate exception records when a response is lost or retried.
+- Optional `Latitude` and `Longitude` on `CarrierAddress`, allowing carrier applications to use exact stop coordinates when available.
+
 ## [0.4.5] - 2026-11-18
 
 ### Added
