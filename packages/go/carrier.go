@@ -50,6 +50,7 @@ type (
 	EventCoordinates            = client.EventCoordinates
 )
 
+// Milestone values accepted by the Carrier API milestone endpoint.
 const (
 	MilestoneArrivedAtPickup   MilestoneType = client.MilestoneReportRequestTypeARRIVEDATPICKUP
 	MilestoneLoaded            MilestoneType = client.MilestoneReportRequestTypeLOADED
