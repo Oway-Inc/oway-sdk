@@ -13,6 +13,7 @@ package oway
 import (
 	"context"
 	"errors"
+	"net/http"
 
 	"github.com/Oway-Inc/oway-sdk/packages/go/client"
 )
@@ -225,13 +226,16 @@ func (c *Client) reportException(ctx context.Context, identifier, idempotencyKey
 	if identifier == "" {
 		return nil, errors.New("oway: shipment identifier is required")
 	}
-	var params *client.ReportExceptionParams
+	var editor client.RequestEditorFn
 	if idempotencyKey != "" {
-		params = &client.ReportExceptionParams{IdempotencyKey: &idempotencyKey}
+		editor = func(_ context.Context, request *http.Request) error {
+			request.Header.Set("Idempotency-Key", idempotencyKey)
+			return nil
+		}
 	}
 	var out *ExceptionResponse
 	err := c.retry(ctx, func() error {
-		r, err := c.api.ReportExceptionWithResponse(ctx, identifier, params, client.ReportExceptionJSONRequestBody(req))
+		r, err := c.api.ReportExceptionWithResponse(ctx, identifier, client.ReportExceptionJSONRequestBody(req), editor)
 		if err != nil {
 			return err
 		}

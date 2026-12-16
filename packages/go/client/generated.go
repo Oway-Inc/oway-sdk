@@ -1898,12 +1898,6 @@ type GetShipmentsParams struct {
 // GetShipmentDocumentParamsDocumentType defines parameters for GetShipmentDocument.
 type GetShipmentDocumentParamsDocumentType string
 
-// ReportExceptionParams defines parameters for ReportException.
-type ReportExceptionParams struct {
-	// IdempotencyKey Optional idempotency key. Retrying the same exception report with the same key within 24h returns the original response without recording a second exception. Reusing the key with a different body returns 409 idempotency_key_conflict.
-	IdempotencyKey *string `json:"Idempotency-Key,omitempty"`
-}
-
 // CreateBatchParams defines parameters for CreateBatch.
 type CreateBatchParams struct {
 	// IdempotencyKey Optional idempotency key. Retrying the same request with the same key within 24h returns the original response. Reusing the key with a different body returns 409 idempotency_key_conflict.
@@ -2148,9 +2142,9 @@ type ClientInterface interface {
 	GetUploadedDocument(ctx context.Context, identifier string, documentId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ReportExceptionWithBody request with any body
-	ReportExceptionWithBody(ctx context.Context, identifier string, params *ReportExceptionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ReportExceptionWithBody(ctx context.Context, identifier string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	ReportException(ctx context.Context, identifier string, params *ReportExceptionParams, body ReportExceptionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ReportException(ctx context.Context, identifier string, body ReportExceptionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SubmitLocationWithBody request with any body
 	SubmitLocationWithBody(ctx context.Context, identifier string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2492,8 +2486,8 @@ func (c *Client) GetUploadedDocument(ctx context.Context, identifier string, doc
 	return c.Client.Do(req)
 }
 
-func (c *Client) ReportExceptionWithBody(ctx context.Context, identifier string, params *ReportExceptionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewReportExceptionRequestWithBody(c.Server, identifier, params, contentType, body)
+func (c *Client) ReportExceptionWithBody(ctx context.Context, identifier string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReportExceptionRequestWithBody(c.Server, identifier, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2504,8 +2498,8 @@ func (c *Client) ReportExceptionWithBody(ctx context.Context, identifier string,
 	return c.Client.Do(req)
 }
 
-func (c *Client) ReportException(ctx context.Context, identifier string, params *ReportExceptionParams, body ReportExceptionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewReportExceptionRequest(c.Server, identifier, params, body)
+func (c *Client) ReportException(ctx context.Context, identifier string, body ReportExceptionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReportExceptionRequest(c.Server, identifier, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3544,18 +3538,18 @@ func NewGetUploadedDocumentRequest(server string, identifier string, documentId 
 }
 
 // NewReportExceptionRequest calls the generic ReportException builder with application/json body
-func NewReportExceptionRequest(server string, identifier string, params *ReportExceptionParams, body ReportExceptionJSONRequestBody) (*http.Request, error) {
+func NewReportExceptionRequest(server string, identifier string, body ReportExceptionJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewReportExceptionRequestWithBody(server, identifier, params, "application/json", bodyReader)
+	return NewReportExceptionRequestWithBody(server, identifier, "application/json", bodyReader)
 }
 
 // NewReportExceptionRequestWithBody generates requests for ReportException with any type of body
-func NewReportExceptionRequestWithBody(server string, identifier string, params *ReportExceptionParams, contentType string, body io.Reader) (*http.Request, error) {
+func NewReportExceptionRequestWithBody(server string, identifier string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -3586,21 +3580,6 @@ func NewReportExceptionRequestWithBody(server string, identifier string, params 
 	}
 
 	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.IdempotencyKey != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "Idempotency-Key", runtime.ParamLocationHeader, *params.IdempotencyKey)
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Idempotency-Key", headerParam0)
-		}
-
-	}
 
 	return req, nil
 }
@@ -4749,9 +4728,9 @@ type ClientWithResponsesInterface interface {
 	GetUploadedDocumentWithResponse(ctx context.Context, identifier string, documentId string, reqEditors ...RequestEditorFn) (*GetUploadedDocumentResponse, error)
 
 	// ReportExceptionWithBodyWithResponse request with any body
-	ReportExceptionWithBodyWithResponse(ctx context.Context, identifier string, params *ReportExceptionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReportExceptionResponse, error)
+	ReportExceptionWithBodyWithResponse(ctx context.Context, identifier string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReportExceptionResponse, error)
 
-	ReportExceptionWithResponse(ctx context.Context, identifier string, params *ReportExceptionParams, body ReportExceptionJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportExceptionResponse, error)
+	ReportExceptionWithResponse(ctx context.Context, identifier string, body ReportExceptionJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportExceptionResponse, error)
 
 	// SubmitLocationWithBodyWithResponse request with any body
 	SubmitLocationWithBodyWithResponse(ctx context.Context, identifier string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SubmitLocationResponse, error)
@@ -6049,16 +6028,16 @@ func (c *ClientWithResponses) GetUploadedDocumentWithResponse(ctx context.Contex
 }
 
 // ReportExceptionWithBodyWithResponse request with arbitrary body returning *ReportExceptionResponse
-func (c *ClientWithResponses) ReportExceptionWithBodyWithResponse(ctx context.Context, identifier string, params *ReportExceptionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReportExceptionResponse, error) {
-	rsp, err := c.ReportExceptionWithBody(ctx, identifier, params, contentType, body, reqEditors...)
+func (c *ClientWithResponses) ReportExceptionWithBodyWithResponse(ctx context.Context, identifier string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReportExceptionResponse, error) {
+	rsp, err := c.ReportExceptionWithBody(ctx, identifier, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseReportExceptionResponse(rsp)
 }
 
-func (c *ClientWithResponses) ReportExceptionWithResponse(ctx context.Context, identifier string, params *ReportExceptionParams, body ReportExceptionJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportExceptionResponse, error) {
-	rsp, err := c.ReportException(ctx, identifier, params, body, reqEditors...)
+func (c *ClientWithResponses) ReportExceptionWithResponse(ctx context.Context, identifier string, body ReportExceptionJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportExceptionResponse, error) {
+	rsp, err := c.ReportException(ctx, identifier, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
